@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hunter System</title>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:#00eaff;
+  font-family:Orbitron, sans-serif;
+  overflow:hidden;
+}
+
+#ui{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  border:2px solid #00eaff;
+  padding:40px;
+  background:rgba(0,0,0,.75);
+  box-shadow:0 0 40px #00eaff;
+  z-index:10;
+}
+
+button{
+  padding:10px 25px;
+  background:#00eaff;
+  border:none;
+  cursor:pointer;
+  margin-top:15px;
+}
+
+.hidden{display:none;}
+
+.rank{font-size:35px;margin-top:10px;}
+
+.stats{margin-top:15px;text-align:left;}
+
+.bar{background:#111;height:10px;margin-bottom:10px;}
+.fill{background:#00eaff;height:100%;width:0%;transition:width 2s ease-out;}
+
+.scan{
+  border:1px solid #00eaff;
+  padding:5px;
+  margin-top:10px;
+  animation:scan 1s infinite linear;
+}
+
+@keyframes scan{
+  0%{box-shadow:0 0 0 #00eaff}
+  50%{box-shadow:0 0 20px #00eaff}
+  100%{box-shadow:0 0 0 #00eaff}
+}
+
+.arise{
+  font-size:60px;
+  color:white;
+  animation:flash .3s infinite alternate;
+}
+
+@keyframes flash{
+  from{opacity:.3}
+  to{opacity:1}
+}
+
+.rave{animation:rave .7s infinite;}
+@keyframes rave{
+  0%{background:#020617}
+  25%{background:#22002e}
+  50%{background:#001f2e}
+  75%{background:#002e12}
+  100%{background:#020617}
+}
+
+/* ticket animation */
+.ticket{
+  font-size:80px;
+  margin-top:20px;
+  animation:ticketPop 1s ease forwards;
+}
+
+@keyframes ticketPop{
+  0%{transform:scale(0) rotate(-30deg);opacity:0;}
+  100%{transform:scale(1) rotate(0deg);opacity:1;}
+}
+</style>
+</head>
+
+<body>
+<div id="ui">
+  <h1>HUNTER SYSTEM</h1>
+  <p>Scanning nearby hunter...</p>
+  <button id="start">SCAN</button>
+
+  <div id="scanner" class="scan hidden">Hunter detected: Pepe Chuy</div>
+  <div id="rank" class="rank hidden">Rank: E → S</div>
+
+  <div id="stats" class="stats hidden">
+    STR
+    <div class="bar"><div id="str" class="fill"></div></div>
+    AGI
+    <div class="bar"><div id="agi" class="fill"></div></div>
+    INT
+    <div class="bar"><div id="int" class="fill"></div></div>
+    <button id="ariseBtn">ARISE</button>
+  </div>
+
+  <div id="ariseText" class="hidden arise">ARISE</div>
+
+  <div id="reward" class="hidden">
+    <h2>QUEST COMPLETE</h2>
+    <div class="ticket">🎟</div>
+    <h1>2 BOLETOS</h1>
+    <button id="downloadBtn">Accept Reward</button>
+  </div>
+</div>
+
+<audio id="rewardSound" src="reward.mp3"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+/* WEBGL SCENE */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+camera.position.z = 6;
+
+/* PARTICLES */
+const particleGeo = new THREE.BufferGeometry();
+const count = 2000;
+const positions = new Float32Array(count*3);
+for(let i=0;i<count*3;i++){ positions[i]=(Math.random()-0.5)*30 }
+particleGeo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+
+const particleMat = new THREE.PointsMaterial({ color:0x00eaff, size:.05 });
+const particles = new THREE.Points(particleGeo, particleMat);
+scene.add(particles);
+
+/* ANIMATION */
+function animate(){
+  requestAnimationFrame(animate);
+  particles.rotation.y += 0.0006;
+  renderer.render(scene,camera);
+}
+animate();
+
+/* FLOW */
+const start = document.getElementById("start");
+start.onclick = () => {
+  start.style.display="none";
+  setTimeout(()=>{ document.getElementById("scanner").classList.remove("hidden") },1000);
+  setTimeout(()=>{ document.getElementById("rank").classList.remove("hidden") },2500);
+  setTimeout(()=>{
+    document.getElementById("stats").classList.remove("hidden");
+    setTimeout(()=>{
+      document.getElementById("str").style.width="85%";
+      document.getElementById("agi").style.width="75%";
+      document.getElementById("int").style.width="95%";
+    },200);
+  },3500);
+}
+
+document.getElementById("ariseBtn").onclick = () => {
+  document.getElementById("stats").classList.add("hidden");
+  document.getElementById("ariseText").classList.remove("hidden");
+
+  setTimeout(()=>{
+    document.getElementById("ariseText").classList.add("hidden");
+    document.getElementById("reward").classList.remove("hidden");
+    document.body.classList.add("rave");
+    document.getElementById("rewardSound").play();
+  },3000);
+}
+
+/* DESCARGAR BOLETOS */
+document.getElementById("downloadBtn").onclick = () => {
+  const download = (url, name) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+  };
+
+  download("boleto1.png", "boleto1.png");
+  setTimeout(()=>{ download("boleto2.png", "boleto2.png"); }, 500);
+};
+</script>
+</body>
+</html>
